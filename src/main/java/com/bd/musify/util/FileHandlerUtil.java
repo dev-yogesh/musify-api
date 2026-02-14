@@ -27,7 +27,7 @@ public class FileHandlerUtil {
     }
 
     public String saveImageFileWithName(MultipartFile file, String customFileName){
-        return saveFileWithCustomName(file, songStoragePath, customFileName, "image");
+        return saveFileWithCustomName(file, imageStoragePath, customFileName, "image");
     }
 
     private String saveFileWithCustomName(MultipartFile file, String storagePath, String customFileName,
@@ -38,9 +38,9 @@ public class FileHandlerUtil {
 
                 try{
                     Path directoryPath = Paths.get(storagePath);
-                    if(Files.exists(directoryPath)){
+                    if(!Files.exists(directoryPath)){
                         Files.createDirectories(directoryPath);
-                    }
+                    }   
 
                     Path destinationPath = directoryPath.resolve(customFileName);
                     Files.copy(file.getInputStream(), destinationPath, StandardCopyOption.REPLACE_EXISTING);

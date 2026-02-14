@@ -28,7 +28,7 @@ public class SongResponse {
         response.setArtist(song.getArtist());
         
         response.setSongUrl(song.getSongUrl() != null ? baseUrl + song.getSongUrl() : null);
-        response.setSongUrl(song.getImageUrl() != null ? baseUrl + song.getImageUrl() : null);
+        response.setImageUrl(song.getImageUrl() != null ? baseUrl + song.getImageUrl() : null);
 
         response.setCreatedAt(song.getCreatedAt());
         response.setAppUserId(song.getAppUser().getId());
