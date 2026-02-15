@@ -15,12 +15,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.bd.musify.dto.request.SongRequest;
 import com.bd.musify.dto.response.MessageResponse;
 import com.bd.musify.dto.response.PaginatedResponse;
+import com.bd.musify.dto.response.SongAiInsightsResponse;
 import com.bd.musify.dto.response.SongResponse;
 import com.bd.musify.entity.AppUser;
 import com.bd.musify.entity.Song;
 import com.bd.musify.repository.AppUserRepository;
 import com.bd.musify.repository.PlaylistSongRepository;
 import com.bd.musify.repository.SongRepository;
+import com.bd.musify.service.GenericGeminiService;
 import com.bd.musify.service.SongService;
 import com.bd.musify.util.FileHandlerUtil;
 
@@ -39,7 +41,8 @@ public class SongServiceImpl implements SongService {
     @Autowired
     private FileHandlerUtil fileHandlerUtil;
 
-    // GenericGeminiService
+    @Autowired
+    private GenericGeminiService genericGeminiService;
 
     @Value("${app.base.url}")
     private String baseUrl;
@@ -137,6 +140,16 @@ public class SongServiceImpl implements SongService {
         return new MessageResponse("Song deleted successfully");
     }
 
+    @Override
+    public SongAiInsightsResponse getSongAiInsights(Long songId) {
+        Song song = songRepository.findById(songId)
+                .orElseThrow(() -> new RuntimeException("Song not found"));
+
+        String prompt = buildSongAnalysisPrompt(song);
+        return genericGeminiService.generateContent(prompt, SongAiInsightsResponse.class);
+        
+    }
+
     private void updateSongMetadata(Song song, SongRequest request) {
         song.setTitle(request.getTitle());
         song.setArtist(request.getArtist());
@@ -203,4 +216,32 @@ public class SongServiceImpl implements SongService {
         deleteOldSongFile(song.getSongUrl());
         deleteOldImageFile(song.getImageUrl());
     }
+
+    private String buildSongAnalysisPrompt(Song song) {
+        return String.format("""
+        Analyze the song '%s' by '%s' and provide detailed insights in JSON format.
+
+        Return a JSON object with the following structure:
+        {
+        "analysis": "A detailed 2-3 sentence analysis of the track's musical characteristics, production quality, and emotional impact",
+        "moods": ["List", "of", "4-6", "mood", "keywords"],
+        "genre": "Primary genre classification",
+        "tempo": 120,
+        "key": "Musical key (e.g., C Major, D Minor)",
+        "energy": 7,
+        "similarArtists": ["List", "of", "4-6", "similar", "artists"],
+        "recommendedFor": "A 1-2 sentence recommendation about when and where to listen to this song"
+        }
+
+        Important:
+        - The 'tempo' should be an estimated BPM (beats per minute) between 60-200
+        - The 'energy' should be a rating from 1-10
+        - Base your analysis on the artist's typical style and the song title
+        - Be creative but realistic
+        - Return ONLY the JSON object, no additional text
+        """, 
+        song.getTitle(), 
+        song.getArtist());
+    }
+
 }

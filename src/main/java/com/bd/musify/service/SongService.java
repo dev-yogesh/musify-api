@@ -4,6 +4,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.bd.musify.dto.request.SongRequest;
 import com.bd.musify.dto.response.MessageResponse;
+import com.bd.musify.dto.response.SongAiInsightsResponse;
 import com.bd.musify.dto.response.SongResponse;
 
 public interface SongService {
@@ -20,4 +21,5 @@ public interface SongService {
 
     MessageResponse deleteSong(Long id, String email);
 
+    SongAiInsightsResponse getSongAiInsights(Long songId);
 }
