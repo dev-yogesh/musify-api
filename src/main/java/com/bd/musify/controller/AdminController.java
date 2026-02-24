@@ -68,8 +68,8 @@ public class AdminController {
         @PathVariable Long id,
         @RequestParam("title") @NotBlank(message = "Title is required") @Size(max = 100, message = "Title must not exceed 100 characters") String title,
         @RequestParam("artist") @NotBlank(message = "Artist is required") @Size(max = 100, message = "Artist must not exceed 100 characters") String artist,
-        @RequestParam("songFile") MultipartFile songFile,
-        @RequestParam(value = "imageFile") MultipartFile imagFile,
+        @RequestParam(value = "songFile", required = false) MultipartFile songFile,
+        @RequestParam(value = "imageFile", required = false) MultipartFile imagFile,
         Authentication authentication
     ){
         String email = authentication.getName();
